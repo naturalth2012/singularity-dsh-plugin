@@ -310,5 +310,15 @@
   "b2c.01": "This tab failed to render",
   "b2c.02": "Copy error details",
   "b2c.45": "prehistory",
-  "b2b.21": "” from "
+  "b2b.21": "” from ",
+  "b2c.49": "The choice of levers",
+  "b2c.50": "Inclusion criteria",
+  "b2c.51": "A lever must both materially change AI-era social form and rest on a theoretical claim open to argument — miss either and it is left out.",
+  "b2c.52": "Known gaps (genuinely unmodelled)",
+  "b2c.53": "Ecological capacity and positional goods (see R2): not automatable, and the model expresses no physical ceiling.",
+  "b2c.54": "Deliberately not levers (not gaps)",
+  "b2c.55": "Demographic structure: an exogenous backdrop, not a dial the society can turn, so it is not a lever.",
+  "b2c.56": "Military rivalry: partly overlaps class confrontation and is already expressed through conflict, so it is not listed separately.",
+  "b2c.57": "Why not add more",
+  "b2c.58": "Every extra lever costs a little falsifiability: the more parameters, the easier it becomes to dial in whatever conclusion you wanted. Fourteen is the compromise between covering the main contradiction and staying refutable — not a theoretical maximum."
 }
