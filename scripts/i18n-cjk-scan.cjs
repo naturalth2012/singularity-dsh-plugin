@@ -123,8 +123,7 @@ function main() {
   const React = require(path.join(REACT_DIR, 'react'));
   const { renderToStaticMarkup } = require(path.join(REACT_DIR, 'react-dom/server'));
 
-  const tabs = process.argv[2] ? [process.argv[2]]
-    : ['timeline', 'engine', 'branch', 'metrics', 'compare', 'theory', 'health'];
+  const tabs = process.argv[2] ? [process.argv[2]] : require('./tabs.cjs').TABS;
 
   const cjk = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   let totalResidual = 0;

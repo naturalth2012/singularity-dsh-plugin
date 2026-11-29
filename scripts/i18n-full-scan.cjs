@@ -145,8 +145,7 @@ function main() {
   const { renderToStaticMarkup } = require(path.join(REACT_DIR, 'react-dom/server'));
 
   const only = process.argv[2];
-  const tabs = only ? [only]
-    : ['timeline', 'engine', 'branch', 'metrics', 'compare', 'theory', 'health'];
+  const tabs = only ? [only] : require('./tabs.cjs').TABS;
 
   let total = 0;
   const byKind = new Map();

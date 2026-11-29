@@ -17,7 +17,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const TABS = ['timeline', 'engine', 'branch', 'metrics', 'compare', 'theory', 'health'];
+// tab 列表来自单一来源 scripts/tabs.cjs（不再各自硬编码）。
+const { TABS } = require('./tabs.cjs');
 
 /** 从 client.js 抽出 factory 函数体，替换 return 为可导出形式。 */
 function extractFactoryBody(src) {

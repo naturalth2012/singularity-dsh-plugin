@@ -716,11 +716,24 @@ console.log('\n=== 7n. 回归加固（审计报告 §7）===');
     rentBad.length ? rentBad.join(',') : 'ok');
 
   // §7.3 七标签页渲染片段数下界（防括号错位吞卡片）
-  // 这些数字来自 v2.0 实测；下界留 5% 余量，防止正常微调误报。
-  const RENDER_FLOOR = {
-    timeline: 20, engine: 140, branch: 75, metrics: 250,
-    compare: 80, theory: 90, health: 110,
-  };
+  // 数据来自单一来源 scripts/tabs.cjs（v2.2.6 重构：此前 6 个脚本各写一遍，
+  // 新增 tab 漏改一处不会报错，只会静默不覆盖——v2.2.5 的假通过即同类问题）。
+  const { TABS: SHARED_TABS, RENDER_FLOOR } = require(pathx.join(ROOT, 'scripts', 'tabs.cjs'));
+
+  // 守卫 1：client.js 里 TABS 的 id 顺序必须与 scripts/tabs.cjs 一致。
+  // 这条是本重构的核心价值——不只是集中定义，而是能检测两边漂移。
+  const clientTabIds = [...client.matchAll(/\{ id: '([a-z]+)', label: t\('tab\./g)].map((m) => m[1]);
+  check('tab 列表单一来源一致（client.js ↔ scripts/tabs.cjs）',
+    JSON.stringify(clientTabIds) === JSON.stringify(SHARED_TABS),
+    'client=' + clientTabIds.join(',') + ' | shared=' + SHARED_TABS.join(','));
+
+  // 守卫 2：RENDER_FLOOR 的键集合必须与 TABS 一致。
+  // 防「新增 tab 但忘了配渲染下界」——那种情况下 render-probe 会算出数字，
+  // 但没有下界断言，等于新页完全不受「吞卡片」守卫保护。
+  check('RENDER_FLOOR 覆盖全部 tab',
+    JSON.stringify(Object.keys(RENDER_FLOOR)) === JSON.stringify(SHARED_TABS),
+    'floor=' + Object.keys(RENDER_FLOOR).join(',') + ' | tabs=' + SHARED_TABS.join(','));
+
   const probePath = pathx.join(ROOT, 'scripts', 'render-probe.cjs');
   check('渲染探针存在（供 §7.3 使用）', fsx.existsSync(probePath));
   if (fsx.existsSync(probePath)) {

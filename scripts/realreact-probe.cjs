@@ -114,7 +114,8 @@ const main = registrations.filter((r) => r.opts.name === 'main')[0];
 if (!main) { console.error('main slot not registered'); process.exit(1); }
 
 // 渲染（真实 hooks 语义）。React 18 的静态渲染若 hooks 顺序违规则会 throw。
-const TABS = ['timeline', 'engine', 'branch', 'metrics', 'compare', 'theory', 'health'];
+// tab 列表来自单一来源 scripts/tabs.cjs。
+const { TABS } = require('./tabs.cjs');
 
 /** 渲染一次，返回 { ok, length | error }。 */
 function renderOnce() {
