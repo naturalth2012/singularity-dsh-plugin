@@ -178,17 +178,28 @@ function main() {
     }
 
     // 3) 断言：英文下应有英文标签、不应残留中文标签
+    //
+    // 关于这两个数组为何不改成 require('./tabs.cjs')：
+    // 本脚本只渲染一次默认状态（timeline），不遍历 tab，断言的是
+    // 「首屏 tab 栏里实际可见的标签文案」，而非「全部 tab 的 id」。
+    // 两者不是同一个列表，强行统一会让断言语义混乱。
+    //
+    // v2.2.6 修正：此前 mustHave/forbidden 都漏了 health（`Model health` /
+    // 「模型体检」）。实测确认它**在首屏渲染结果里**（HTML 长 13526，
+    // 7 个标签全部出现），所以那是遗漏而非设计。已补上。
     const checks = [];
     if (loc === 'en') {
-      const mustHave = ['Timeline', 'Engine', 'Branches', 'Metrics', 'Compare', 'Theory'];
+      const mustHave = ['Timeline', 'Engine', 'Branches', 'Metrics', 'Compare', 'Theory', 'Model health'];
       const missing = mustHave.filter((s) => html.indexOf(s) < 0);
       checks.push({ name: '含英文标签', ok: missing.length === 0, detail: missing.join(',') });
       // 不应出现的标签级中文（正文数据本身是中文模型语义，允许存在）
-      const forbidden = ['历史长河', '演化引擎', '三岔路口', '指标矩阵', '情景对比', '理论底座'];
+      const forbidden = ['历史长河', '演化引擎', '三岔路口', '指标矩阵', '情景对比', '理论底座', '模型体检'];
       const leaked = forbidden.filter((s) => html.indexOf(s) >= 0);
       checks.push({ name: '无中文标签泄漏', ok: leaked.length === 0, detail: leaked.join(',') });
     } else {
-      const mustHave = ['历史长河', '演化引擎', '三岔路口', '指标矩阵'];
+      // v2.2.6 修正：此前中文 mustHave 只有 4 项，比英文少 3 项
+      // （情景对比 / 理论底座 / 模型体检），中英覆盖不对称。已补齐至 7 项。
+      const mustHave = ['历史长河', '演化引擎', '三岔路口', '指标矩阵', '情景对比', '理论底座', '模型体检'];
       const missing = mustHave.filter((s) => html.indexOf(s) < 0);
       checks.push({ name: '含中文标签', ok: missing.length === 0, detail: missing.join(',') });
     }
