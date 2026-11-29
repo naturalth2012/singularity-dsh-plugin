@@ -539,6 +539,32 @@ console.log('\n=== 7m. i18n 分层（v2.0）===');
   check('ZH_FALLBACK 存在且键数与 locale 一致',
     /const ZH_FALLBACK = \{/.test(client)
     && (client.match(/'[a-z]+\.[a-zA-Z]+':/g) || []).length >= 30);
+
+  // v2.2.6：ZH_FALLBACK 与 locale/zh.json 的**值**漂移守卫。
+  // 为什么需要：上面那条只数键个数（>=30），完全抓不到「改了 locale 忘了
+  // 同步 ZH_FALLBACK」。v2.2.5 修 b2b.21/b2b.22 文案时就漏了——两处
+  // fallback 仍留旧值（"」从 " / "」从 {from}%…"），直到本次才被发现。
+  // ZH_FALLBACK 是错误边界与 locale 服务缺失时的兜底，值错了会在
+  // 「面板出错」这种最不该出错的时候显示错文案。
+  {
+    const fbStart = client.indexOf('const ZH_FALLBACK');
+    const fbEnd = client.indexOf('\n    };', fbStart);
+    const fbSeg = fbStart >= 0 ? client.slice(fbStart, fbEnd > 0 ? fbEnd : fbStart + 20000) : '';
+    const fbPairs = {};
+    const re = /'([a-zA-Z0-9]+\.[a-zA-Z0-9]+)':\s*"((?:[^"\\]|\\.)*)"/g;
+    let mm;
+    while ((mm = re.exec(fbSeg)) !== null) fbPairs[mm[1]] = mm[2].replace(/\\"/g, '"');
+    // 源码里 \\n 与 JSON 解析后的 \\n 表示同一字面，比对前折叠多重反斜杠
+    const norm = (s) => String(s).replace(/\\\\/g, '\\');
+    const fbDrift = Object.keys(fbPairs)
+      .filter((k) => k in zh && norm(fbPairs[k]) !== norm(zh[k]));
+    check('ZH_FALLBACK 值与 locale/zh.json 一致（防改文案漏同步）',
+      Object.keys(fbPairs).length > 0 && fbDrift.length === 0,
+      fbDrift.length
+        ? fbDrift.map((k) => k + ': fb=' + JSON.stringify(fbPairs[k]) + ' vs zh=' + JSON.stringify(zh[k])).join(' | ')
+        : Object.keys(fbPairs).length + ' 个键一致');
+  }
+
   check('makeTranslator 有 fallback 兜底',
     /function makeTranslator\(locale, fallback\)/.test(client)
     && /fallback\[key\] !== undefined \? fallback\[key\] : key/.test(client));
