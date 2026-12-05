@@ -101,9 +101,9 @@ fs.writeFileSync(outPath, yml, 'utf8');
 // 沿用同样的写法：单文件修改 + 说明改动依据与来源 commit。
 const pr = `# ${repo}: refresh check count to v${pkg.version}
 
-Follow-up to #19510 (merged). That PR brought the entry up to the v2.2.5 feature set and
-stated "404 automated checks". The plugin has since shipped v2.2.6, which adds three
-guards and now runs **${totalChecks}** checks. This PR updates
+Follow-up to #19837 (merged). That PR brought the entry from 404 to 407 checks
+(v2.2.6). The plugin has since shipped v2.2.7, which adds four contract guards
+and now runs **${totalChecks}** checks. This PR updates
 \`data/plugins/${fileName}\` in place — \`url\`, \`name\`, \`category\` and \`icon\` are
 unchanged, so nothing about installation changes.
 
@@ -113,28 +113,33 @@ Only the check count, in both descriptions:
 
 | Field | Merged entry | This PR |
 |---|---|---|
-| automated checks (en) | 404 | **${totalChecks}** |
-| automated checks (zh) | 404 | **${totalChecks}** |
+| automated checks (en) | 407 | **${totalChecks}** |
+| automated checks (zh) | 407 | **${totalChecks}** |
 
 Nothing else in the entry changes — no feature claims added or removed.
 
-## What v2.2.6 actually added
+## What v2.2.7 actually added
 
-For reviewers checking whether the new number is justified, v2.2.6 is a pure
-engineering release (the engine region is byte-identical; all six scenario
-baselines and the 2000-sample calibration distribution are unchanged):
+For reviewers checking whether the new number is justified: v2.2.7 is a pure
+documentation release. **The engine region is byte-identical; all six scenario
+baselines and the 2000-sample calibration distribution are unchanged.**
 
-1. **Tab list single source of truth** — the 7 tab ids were hard-coded in 6
-   scripts; missing one when adding a tab silently stopped that script from
-   covering it. Extracted to \`scripts/tabs.cjs\` + 2 drift guards.
-2. **Fixed \`i18n-probe\` never checking the health tab** (one gap in English,
-   one in Chinese — the Chinese assertion also covered 3 fewer labels than
-   the English one).
-3. **Fixed 2 stale strings in \`ZH_FALLBACK\`** (the error-boundary fallback
-   dictionary) that had drifted from \`locale/zh.json\`, plus a key-by-key
-   comparison guard so this cannot silently drift again.
+The four new checks guard two contract statements that were missing:
 
-Net effect: 404 → ${totalChecks} checks (3 new guards).
+1. **Two decoupled decision layers.** \`decidePath(scores)\` picks the largest
+   gravity score and never reads \`GATE_PEN\`; only \`stageOf\` does. Measured
+   consequence: sweeping \`GATE_PEN\` from 0.50 to 0.80 leaves the outcome
+   distribution identical (collapse 23.8%, feudalism 25.0%, social democracy
+   5.2%, communism 46.1%). The threshold only changes *when* the fork is
+   labelled, not *which* path wins.
+2. **\`locateWindow\` discards the crossing year** when the window is
+   \`blocked\`, so four of six scenarios show \`gate_year: null\` despite their
+   final penetration (0.8220) being far above the 0.68 gate.
+
+Plus a structural check that \`decidePath\`'s body still does not reference
+\`GATE_PEN\`, so the contract cannot silently become false.
+
+Net effect: 407 → ${totalChecks} checks (4 new guards).
 
 ## Source of truth
 
