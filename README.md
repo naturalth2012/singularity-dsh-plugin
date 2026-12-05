@@ -129,7 +129,7 @@ Client 与 Host 之间**没有** RPC：引擎是纯函数，直接在浏览器�
 
 ```bash
 npm run verify                      # 一次性跑全部六项
-node scripts\contract-check.cjs     # 148/148  契约一致性
+node scripts\contract-check.cjs     # 152/152  契约一致性
 node tests\engine.test.cjs          # 78/78  模型行为
 node tests\adversarial.test.cjs     # 29/29  对抗回归
 node tests\mount.test.cjs           # 72/72  插件契约与渲染
@@ -137,7 +137,7 @@ node tests\deeptab.test.cjs         # 39/39  深层渲染冒烟
 node scripts\preflight.cjs          # 41/41  发布一致性
 ```
 
-以上计数由 `npm run counts` 自动生成（407 项自动化检查），手工编辑无效。
+以上计数由 `npm run counts` 自动生成（411 项自动化检查），手工编辑无效。
 
 <!-- /counts:auto -->
 

@@ -99,30 +99,42 @@ fs.writeFileSync(outPath, yml, 'utf8');
 //   - 更新既有条目（条目已在目录里）：<repo>: <改动摘要>（audit follow-up）
 // 目录仓库已有「audit follow-up」先例（如 PR #17979 middle-earth-atlas 计数更新），
 // 沿用同样的写法：单文件修改 + 说明改动依据与来源 commit。
-const pr = `# ${repo}: refresh description to v${pkg.version}
+const pr = `# ${repo}: refresh check count to v${pkg.version}
 
-Follow-up to #18788 (merged). The entry still describes the v1.2-era feature set and
-claims "173 automated checks"; the plugin has since shipped v2.x and now runs
-${totalChecks} checks. This PR updates \`data/plugins/${fileName}\` in place —
-\`url\`, \`name\`, \`category\` and \`icon\` are unchanged, so nothing about installation
-changes.
+Follow-up to #19510 (merged). That PR brought the entry up to the v2.2.5 feature set and
+stated "404 automated checks". The plugin has since shipped v2.2.6, which adds three
+guards and now runs **${totalChecks}** checks. This PR updates
+\`data/plugins/${fileName}\` in place — \`url\`, \`name\`, \`category\` and \`icon\` are
+unchanged, so nothing about installation changes.
 
-## What changed in the two descriptions
+## What changed
+
+Only the check count, in both descriptions:
 
 | Field | Merged entry | This PR |
 |---|---|---|
-| automated checks | 173 | **${totalChecks}** |
-| policy sandbox | not mentioned | mentioned (with bifurcation-window badge + counterfactual ghost trajectory) |
-| Monte-Carlo robustness | not mentioned | mentioned (240 perturbed runs) |
-| reversal read-out | not mentioned | mentioned |
-| bilingual UI | not mentioned | mentioned |
-| localStorage persistence | mentioned | kept, plus JSON export / import |
-| offline pure-JS engine, no runtime deps | mentioned | kept |
-| version-number phrasing | "v1.2 adds…" | dropped; describes current state only |
+| automated checks (en) | 404 | **${totalChecks}** |
+| automated checks (zh) | 404 | **${totalChecks}** |
 
-The only content removed is the stale "173 automated checks", replaced by the measured
-${totalChecks}. Every capability the merged entry claimed is still there — nothing was
-dropped.
+Nothing else in the entry changes — no feature claims added or removed.
+
+## What v2.2.6 actually added
+
+For reviewers checking whether the new number is justified, v2.2.6 is a pure
+engineering release (the engine region is byte-identical; all six scenario
+baselines and the 2000-sample calibration distribution are unchanged):
+
+1. **Tab list single source of truth** — the 7 tab ids were hard-coded in 6
+   scripts; missing one when adding a tab silently stopped that script from
+   covering it. Extracted to \`scripts/tabs.cjs\` + 2 drift guards.
+2. **Fixed \`i18n-probe\` never checking the health tab** (one gap in English,
+   one in Chinese — the Chinese assertion also covered 3 fewer labels than
+   the English one).
+3. **Fixed 2 stale strings in \`ZH_FALLBACK\`** (the error-boundary fallback
+   dictionary) that had drifted from \`locale/zh.json\`, plus a key-by-key
+   comparison guard so this cannot silently drift again.
+
+Net effect: 404 → ${totalChecks} checks (3 new guards).
 
 ## Source of truth
 

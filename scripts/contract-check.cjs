@@ -238,6 +238,22 @@ check('逐年行携带 policyActive 标记', /policyActive:\s*!!\(/.test(engine)
 check('契约含 §8c 与政策不持久化声明',
   doc.includes('8c. 政策干预与稳健性') && doc.includes('政策不持久化'));
 check('契约 §9 含政策重定向前馈声明', doc.includes('政策重定向仍是前馈插值'));
+// v2.2.7：第三方审核复核发现的两个真实文档缺口，加守卫防回退。
+// 第 11 条（双层判定结构）尤其重要——读者容易假设 GATE_PEN 是核心裁决点。
+check('契约 §9 声明双层判定结构（引力层 vs 阶段层）',
+  doc.includes('两个互不耦合的判定层') && doc.includes('`GATE_PEN` 只影响其中一个'));
+check('契约 §9 声明 GATE_PEN 不改变结局',
+  doc.includes('不读 `GATE_PEN`') && doc.includes('完全不变'));
+check('契约 §9 声明 locateWindow 丢弃越线年份',
+  doc.includes('丢弃越线年份') && doc.includes('crossed` 被计算后没有返回'));
+// 结构性核对：decidePath 的签名确实不接受 metrics / 不读 GATE_PEN。
+// 这条防的是「未来有人给 decidePath 加了 GATE_PEN 依赖，但契约还写着不依赖」。
+{
+  const dp = /function\s+decidePath\s*\(([^)]*)\)\s*\{([\s\S]*?)\n\s{4}\}/.exec(engine);
+  check('decidePath 不读 GATE_PEN（与契约 §9.11 一致）',
+    !!dp && !/GATE_PEN/.test(dp[2]),
+    dp ? 'params=' + dp[1].trim() : '未找到 decidePath');
+}
 
 /* ── 7d. 引擎快照同步（v1.4 C3：游戏仓库 M2 门槛的插件侧前置）── */
 console.log('\n=== 7d. 引擎快照同步 ===');
